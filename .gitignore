@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.next/
+build/
+__pycache__/
+.venv/
+venv/
+*.pyc
+.DS_Store
+.env
+.env.local
+*.log
