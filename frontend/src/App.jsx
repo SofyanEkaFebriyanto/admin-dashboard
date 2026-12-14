@@ -13,14 +13,21 @@ function App() {
   const [startDate, setStartDate] = useState('2024-01-01');
   const [endDate, setEndDate] = useState('2024-12-31');
   const [platform, setPlatform] = useState('all');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const fetchData = async () => {
+    setLoading(true);
+    setError('');
+    try {
     const params = new URLSearchParams({
       start: startDate,
       end: endDate,
       sumber: platform
     });
     const res = await fetch(`http://localhost:3000/penjualan?${params}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
 
     const grouped = {};
@@ -72,6 +79,12 @@ function App() {
 
     setData(chartData);
     setSummary({ monthlyData, yearlyData, productData, totalBarang, totalComplete, totalReturn });
+    setHasLoaded(true);
+    } catch (err) {
+      setError('Gagal memuat data penjualan. Pastikan backend Express berjalan di port 3000, lalu ubah filter untuk mencoba lagi.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -101,6 +114,10 @@ function App() {
           </select>
         </div>
       </div>
+
+      {loading && <p className="mb-4">Memuat data penjualan...</p>}
+      {error && <p role="alert" className="mb-4 text-red-400">{error}</p>}
+      {!loading && !error && hasLoaded && data.length === 0 && <p className="mb-4">Tidak ada data penjualan pada rentang tanggal dan platform ini. Coba lebarkan rentangnya.</p>}
 
       <h2 className="text-xl font-bold mb-2">Total Penjualan per Hari (juta)</h2>
       <ResponsiveContainer width="100%" height={300}>
